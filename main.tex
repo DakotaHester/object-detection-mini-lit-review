@@ -1,0 +1,83 @@
+\documentclass[12pt]{article}
+\usepackage{natbib}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{color, soul}
+\usepackage{booktabs}
+\usepackage{float}
+
+\bibliographystyle{plainnat}
+\setcitestyle{authoryear,open={(},close={)}} 
+
+\title{YOLO Alternatives for Object Detection}
+\author{Dakota Hester}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+YOLO models are among the most popular architectures for object detection in imagery to their speed and accuracy, properties attributed to their single-stage detector design.
+The name ``You Only Look Once'' reflects this model design philosophy, as the model uses a single forward pass through a convolutional network to predict bounding boxes and class probabilities directly from full images, unlike previous two-stage detectors that rely on separate region proposal and classification models \citep{redmonYouOnlyLook2016}. 
+The YOLO family of models has been widely adopted in various applications, particularly in real-time object detection and remote sensing tasks, where they have performed particularly well~\citep{liObjectDetectionOptical2020}.
+While other single-stage detectors such as \hl{SSD}~\citep{liuSSDSingleShot2016} and \hl{RetinaNet}~\citep{linFocalLossDense2020} are also popular, the YOLO family of architectures has seen more substantial attention in the literature from a theoretical and applied perspective~\cite{amjoudObjectDetectionUsing2023}.
+More recently, YOLO models have transitioned away from using anchor-based detection heads that rely on predefined bounding boxes and shapes (where the network predicts offsets from these anchors) to more flexible anchor-free detection heads that directly regress bounding box coordinates and sizes, improving the model's ability to detect objects of varying shapes and sizes~\citep{tianFCOSFullyConvolutional2019,geYOLOXExceedingYOLO2021, wangYOLOv10RealTimeEndtoEnd2024}.
+
+\hl{DETR} (DEtection TRansformer) is among the most notable alternative approaches to YOLO for object detection in aerial images.
+The most obvious difference between DETR and YOLO is the use of Transformer architectures in DETR, which enables the detection model to capture long-range relationships between features in an image, improving detection accuracy without the need for extensive post-processing steps like non-maximum suppression (NMS)~\citep{carionEndtoEndObjectDetection2020}.
+However, DETR models require substantially more training time than CNN-based detectors like YOLO, and are notably poor at detecting small objects.
+\hl{Deformable DETR} was proposed by \citet{zhuDeformableDETRDeformable2021} to address these issues by introducing a novel deformable attention mechanism that attends to a small set of key sampling points around a reference point instead of the entire feature map, significantly reducing the computational complexity and memory footprint of the attention mechanism at the core of the Transformer architecture.
+Further, they utilize a multi-scale decoder design to improve the detection of small objects
+\hl{DN-DETR} introduces a denoising task into the training method that feeds noised ground truth bounding boxes to the decoder during training alongside the detection task, improving the model's convergence speed and overall performance~\citep{liDNDETRAccelerateDETR}.
+\hl{DINO} (DETR with Improved DeNoising Anchor Boxes) builds on the success of DN-DETR by introducing a more advanced anchor box design and a contrastive loss function to further improve the model's performance~\citep{zhangDINODETRImproved2022}.
+\cite{zhaoDETRsBeatYOLOs2024} proposed a real-time DETR (\hl{RT-DETR}) that incorporates numerous optimizations to the original DETR framework to improve inference speed while retaining the accuracy of the model, outperforming YOLOv8~\citep{yaseenWhatYOLOv8InDepth2024} and PP-YOLOE~\citep{xuPPYOLOEEvolvedVersion2022} models for the first time on the MS COCO dataset~\citep{linMicrosoftCOCOCommon2015}.
+\hl{RT-DETRv2} introduces minor improvements to the RT-DETR architecture to yield further detection performance improvements while maintaining real-time inference speeds~\citep{lvRTDETRv2ImprovedBaseline2024}.
+
+Beyond DETR-based models, multi-stage detectors are also popular for object detection where accuracy is prioritized over speed.
+\hl{Faster R-CNN} introduces a region proposal network (RPN) that shares convolutional features with the detection backbone, serving as a form of attention mechanism that forces the detection network to emphasize relevant regions of the image~\citep{renFasterRCNNRealTime2016}.
+\hl{Mask R-CNN} extends Faster R-CNN by appending a separate convolutional branch to the output of the detection head that predicts segmentation masks for each detected object in addition to the bounding box and class label~\citep{heMaskRCNN2018}.
+\hl{Cascade R-CNN} introduces a more complex multi-stage object detection architecture that consists of a series of separate detection heads, each trained with increasing IoU thresholds in a stage-by-stage manner to further increase detection accuracy~\citep{caiCascadeRCNNDelving2017}.
+Further, Hybrid Task Cascades (\hl{HTC}) effectively combines the core concepts of Cascade R-CNN and Mask R-CNN into a unified model for simultaneous object detection and instance segmentation.
+Notably, the SWIN Transformer backbone has been shown to produce compelling results when used in conjunction with a modified HTC framework (dubbed \hl{HTC++}) despite the deep vision backbone being a more ``general purpose'' feature extraction network~\citep{liuSwinTransformerHierarchical2021b}.
+
+In terms of personal observations from reading these papers, I want to stress that research into object detection models is fast-paced and ever-evolving, at the expense of simplicity and perhaps even reliability from a publication standpoint (even in the context of the ``anything goes'' ML research practices we see today).
+For example, a great deal of works on object detection are simple technical reports, and while these are valuable, they lack strenuous peer review.
+Given the obvious industry applications of object detection models, it makes sense that the nature of the research is more focused on rapid prototyping and quick uploads to arXiv as opposed to the more traditional route, but it still leads to uncertainty regarding the reproducibility of the results beyond a purely experimental context.
+This leads to a conundrum -- many of the most recent and promising models lack rigorous comparisons against baseline models, and piecing together the performance of these models to form a coherent snapshot of the research landscape feels inherently difficult.
+Indeed, it appears at first glance that most of the research has reached a point of near saturation, where models only outpace their predecessors by small margins on tidy benchmark datasets, and their real-world performance is often questionable.
+Meanwhile, few applied papers exist that integrate these more modern approaches into practical workflows, and those that do seemingly rely on YOLO models due to their established reputation and ease of use~\citep{zhangLSYOLONovelModel2024, jingSunflowerYOLODetectionSunflower2024, fanYOLORemoteObjectDetection2024}.
+As such, I believe that there is a clear opportunity to delve into some of these more modern approaches to object detection and evaluate their performance in a more practical context.
+Academic benchmark datasets are useful for comparing models in a controlled environment, but a 1--2\% increase in mAP on COCO does not always translate to meaningful real-world performance improvements.
+Such an examination of the differences between these models when applied to real-world remote sensing data could yield valuable information on the strengths and weaknesses of each approach, and would be illuminating for both remote sensing researchers and the wider computer vision community.
+A summary table of the models discussed in this mini-review is provided in Table~\ref{tab:models}.
+% We have an opportunity to explore these modern approaches in a more practical context, and as such I believe that it will be a coherent contribution to the wider object detection research community in addition to remote sensing researchers.
+
+\begin{table}[H]
+    \centering
+    \caption{Summary of notable object detection models beyond the YOLO family.}\label{tab:models}
+    \begin{tabular}{l l l}
+    \toprule
+    Model & Citations (Google Scholar) & Reference \\
+    \midrule
+    SSD & 49,508 & \citep{liuSSDSingleShot2016} \\
+    Mask R-CNN & 44,932 & \citep{heMaskRCNN2018} \\
+    Faster R-CNN & 44,118 & \citep{renFasterRCNNRealTime2016} \\
+    RetinaNet & 41,105 & \citep{linFocalLossDense2020} \\
+    HTC++ & 35,122 & \citep{liuSwinTransformerHierarchical2021b} \\
+    DETR & 19,917 & \citep{carionEndtoEndObjectDetection2020} \\
+    Deformable DETR & 7,902 & \citep{zhuDeformableDETRDeformable2021} \\
+    Cascade R-CNN & 7,799 & \citep{caiCascadeRCNNDelving2017} \\
+    DINO & 2,385 & \citep{zhangDINODETRImproved2022} \\
+    RT-DETR & 2,124 & \citep{zhaoDETRsBeatYOLOs2024} \\
+    HTC & 1,800 & \citep{chenHybridTaskCascade2019} \\
+    DN-DETR & 1,093 & \citep{liDNDETRAccelerateDETR} \\
+    RT-DETRv2 & 115 & \citep{lvRTDETRv2ImprovedBaseline2024} \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+\bibliography{bibliography}
+
+\end{document}
+
+
